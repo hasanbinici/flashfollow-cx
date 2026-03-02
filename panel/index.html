@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Oranlar</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; display: flex; justify-content: center; padding: 20px; }
+        .container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 800px; }
+        h2 { text-align: center; color: #2c3e50; margin-bottom: 30px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .channel-card { border: 1px solid #eee; padding: 20px; border-radius: 12px; background: #fafafa; }
+        .channel-title { font-weight: bold; font-size: 1.2em; margin-bottom: 15px; color: #34495e; border-bottom: 2px solid #3498db; display: inline-block; }
+        .input-group { margin-bottom: 10px; }
+        label { display: block; font-size: 0.9em; color: #7f8c8d; }
+        input { width: 80%; padding: 8px; border: 1px solid #ddd; border-radius: 5px; font-size: 1em; }
+        .results { margin-top: 15px; padding-top: 10px; border-top: 1px dashed #ccc; }
+        .metric { display: flex; justify-content: space-between; margin-bottom: 5px; font-weight: bold; }
+        .status { padding: 2px 8px; border-radius: 4px; font-size: 0.8em; color: white; }
+        .pass { background: #27ae60; } /* Yeşil */
+        .fail { background: #e74c3c; } /* Kırmızı */
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Oranlar</h2>
+    
+    <div class="grid">
+        <div class="channel-card">
+            <div class="channel-title">PHONE</div>
+            <div class="input-group"><label>Yes</label><input type="number" id="pY" oninput="calc()"></div>
+            <div class="input-group"><label>No</label><input type="number" id="pN" oninput="calc()"></div>
+            <div class="input-group"><label>RAP</label><input type="number" id="pR" oninput="calc()"></div>
+            
+            <div class="results">
+                <div class="metric">PRR: <span id="resP_PRR">0%</span> <span id="statP_PRR" class="status">-%</span></div>
+                <div class="metric">RAP: <span id="resP_RAP">0%</span> <span id="statP_RAP" class="status">-%</span></div>
+            </div>
+        </div>
+
+        <div class="channel-card">
+            <div class="channel-title">CHAT</div>
+            <div class="input-group"><label>Yes</label><input type="number" id="cY" oninput="calc()"></div>
+            <div class="input-group"><label>No</label><input type="number" id="cN" oninput="calc()"></div>
+            <div class="input-group"><label>RAP</label><input type="number" id="cR" oninput="calc()"></div>
+            
+            <div class="results">
+                <div class="metric">PRR: <span id="resC_PRR">0%</span> <span id="statC_PRR" class="status">-%</span></div>
+                <div class="metric">RAP: <span id="resC_RAP">0%</span> <span id="statC_RAP" class="status">-%</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const TARGETS = {
+        pPRR: 83.2, pRAP: 79.2,
+        cPRR: 79.6, cRAP: 74.6
+    };
+
+    function calc() {
+        // Phone Hesaplama
+        const pY = parseFloat(document.getElementById('pY').value) || 0;
+        const pN = parseFloat(document.getElementById('pN').value) || 0;
+        const pR = parseFloat(document.getElementById('pR').value) || 0;
+        
+        if(pY + pN > 0) {
+            const prr = (pY / (pY + pN)) * 100;
+            const rap = ((pY - pR) / (pY + pN)) * 100;
+            updateUI('P_PRR', prr, TARGETS.pPRR);
+            updateUI('P_RAP', rap, TARGETS.pRAP);
+        }
+
+        // Chat Hesaplama
+        const cY = parseFloat(document.getElementById('cY').value) || 0;
+        const cN = parseFloat(document.getElementById('cN').value) || 0;
+        const cR = parseFloat(document.getElementById('cR').value) || 0;
+
+        if(cY + cN > 0) {
+            const prr = (cY / (cY + cN)) * 100;
+            const rap = ((cY - cR) / (cY + cN)) * 100;
+            updateUI('C_PRR', prr, TARGETS.cPRR);
+            updateUI('C_RAP', rap, TARGETS.cRAP);
+        }
+    }
+
+    function updateUI(id, val, target) {
+        const resEl = document.getElementById('res' + id);
+        const statEl = document.getElementById('stat' + id);
+        resEl.innerText = val.toFixed(2) + '%';
+        statEl.innerText = 'Hedef: %' + target;
+        statEl.className = val >= target ? 'status pass' : 'status fail';
+    }
+</script>
+
+</body>
+</html>
